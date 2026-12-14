@@ -227,9 +227,13 @@ namespace NUnit.Framework.Tests.Internal
             string invalidString = "test\uFFFFvalue";
             string result = new TestNameGenerator("{0}").GetDisplayName(_simpleTest, new object[] { invalidString });
 
-            // The '\uffff' character should be escaped, not passed through raw
-            Assert.That(result, Does.Not.Contain("\uFFFF"),
-                "Unicode non-character \\uFFFF should be escaped in test names");
+            // The '\uFFFF' character should be escaped, not passed through raw
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result, !Contains.Substring("\uFFFF").Using(StringComparison.Ordinal),
+                    "Unicode non-character \\uFFFF should be escaped in test names");
+                Assert.That(result, Contains.Substring("\\uffff").Using(StringComparison.Ordinal));
+            }
         }
 
         /// <summary>
@@ -241,9 +245,13 @@ namespace NUnit.Framework.Tests.Internal
             char invalidChar = '\uFFFF';
             string result = new TestNameGenerator("{0}").GetDisplayName(_simpleTest, new object[] { invalidChar });
 
-            // The '\uffff' character should be escaped, not passed through raw
-            Assert.That(result, Does.Not.Contain("\uFFFF"),
-                "Unicode non-character \\uFFFF should be escaped in test names");
+            // The '\uFFFF' character should be escaped, not passed through raw
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result, !Contains.Substring("\uFFFF").Using(StringComparison.Ordinal),
+                    "Unicode non-character \\uFFFF should be escaped in test names");
+                Assert.That(result, Contains.Substring("\\uffff").Using(StringComparison.Ordinal));
+            }
         }
 
         /// <summary>
@@ -258,8 +266,12 @@ namespace NUnit.Framework.Tests.Internal
             string result = new TestNameGenerator("{0}").GetDisplayName(_simpleTest, new object[] { testString });
 
             // DEL character should be escaped, not passed through raw
-            Assert.That(result, Does.Not.Contain(delChar.ToString()),
-                "Control character DEL (\\x7F) should be escaped in test names");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result, !Contains.Substring(delChar.ToString()).Using(StringComparison.Ordinal),
+                    "Control character DEL (\\x7F) should be escaped in test names");
+                Assert.That(result, Contains.Substring("\\u007f").Using(StringComparison.Ordinal));
+            }
         }
 
         /// <summary>
@@ -272,8 +284,12 @@ namespace NUnit.Framework.Tests.Internal
             string testString = $"test{controlChar}value";
             string result = new TestNameGenerator("{0}").GetDisplayName(_simpleTest, new object[] { testString });
 
-            Assert.That(result, Does.Not.Contain(controlChar.ToString()),
-                "Control character SOH (\\x01) should be escaped in test names");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result, !Contains.Substring(controlChar.ToString()).Using(StringComparison.Ordinal),
+                    "Control character SOH (\\x01) should be escaped in test names");
+                Assert.That(result, Contains.Substring("\\u0001").Using(StringComparison.Ordinal));
+            }
         }
 
         /// <summary>
@@ -287,8 +303,12 @@ namespace NUnit.Framework.Tests.Internal
             string result = new TestNameGenerator("{0}").GetDisplayName(_simpleTest, new object[] { invalidSurrogate });
 
             // Invalid surrogates should be escaped
-            Assert.That(result, Does.Not.Contain("\uD800"),
-                "Invalid surrogate character should be escaped in test names");
+            using (Assert.EnterMultipleScope())
+            {
+                Assert.That(result, !Contains.Substring("\uD800").Using(StringComparison.Ordinal),
+                    "Invalid surrogate character should be escaped in test names");
+                Assert.That(result, Contains.Substring("\\ud800").Using(StringComparison.Ordinal));
+            }
         }
 
         #endregion
